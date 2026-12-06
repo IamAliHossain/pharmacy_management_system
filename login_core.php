@@ -15,9 +15,11 @@ if ( 'login' == $action ) {
     $password = $_REQUEST['password'] ?? '';
     $role = $_REQUEST['role'] ?? '';
 
-    if ( $email && $password && $role ) {
-        $query = "SELECT * FROM {$role} WHERE email='{$email}'";
-        $result = mysqli_query( $connection, $query );
+    if ( $email && $password && in_array( $role, array( 'admins', 'managers', 'pharmacists', 'salesmans' ), true ) ) {
+        $stmt = mysqli_prepare( $connection, "SELECT * FROM {$role} WHERE email=?" );
+        mysqli_stmt_bind_param( $stmt, 's', $email );
+        mysqli_stmt_execute( $stmt );
+        $result = mysqli_stmt_get_result( $stmt );
 
         if ( $data = mysqli_fetch_assoc( $result ) ) {
             $_passsword = $data['password'] ?? '';
